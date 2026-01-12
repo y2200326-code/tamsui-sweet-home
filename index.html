@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在淡水，練習和你一起生活 🌅</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap');
+        :root { --bg-color: #FDF6E3; --primary-color: #E58E58; --secondary-color: #5F8575; --text-color: #433431; }
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: var(--bg-color); color: var(--text-color); overflow-x: hidden; }
+        .card { background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(12px); }
+        .btn-option { transition: all 0.2s; border: 2px solid #F1ECE1; }
+        .btn-option:hover { border-color: var(--primary-color); background-color: #FFF9F2; }
+        .btn-primary { background-color: var(--primary-color); color: white; transition: transform 0.1s; }
+        .btn-primary:active { transform: scale(0.98); }
+        .progress-inner { height: 100%; background: var(--secondary-color); transition: width 0.3s; }
+        .photo-frame { border: 4px solid #FFF; box-shadow: 0 4px 15px rgba(229, 142, 88, 0.15); }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #E58E58; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="max-w-md w-full card rounded-[2.5rem] shadow-2xl p-8 border-t-8 border-[#E58E58]">
+        
+        <div id="start-screen" class="text-center">
+            <h1 class="text-2xl font-bold mb-1 tracking-wider">在淡水，練習和你一起生活</h1>
+            <h2 class="text-[10px] text-[#5F8575] font-bold mb-6 uppercase tracking-[0.2em]">Our Cohabitation Manifesto</h2>
+
+            <div id="photo-area" class="relative w-full h-48 mb-8 rounded-2xl overflow-hidden photo-frame">
+                <img src="https://images.unsplash.com/photo-1546868720-271ab0274c2c?auto=format&fit=crop&w=800&q=80" 
+                     alt="我們的合照" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-[#E58E58] opacity-10 mix-blend-overlay"></div>
+            </div>
+
+            <div class="bg-[#F8F3E9] p-6 rounded-3xl border border-[#EEE] text-left text-xs text-gray-500 leading-relaxed mb-8 shadow-sm">
+                <div id="welcome-msg" class="space-y-3">
+                    </div>
+            </div>
+
+            <button onclick="startQuiz()" class="w-full py-4 rounded-2xl btn-primary font-bold text-lg shadow-lg">開啟對齊計畫</button>
+        </div>
+
+        <div id="quiz-screen" class="hidden text-center">
+            <div class="mb-6">
+                <div id="progress-text" class="text-[9px] font-bold text-gray-400 mb-2 uppercase tracking-widest">QUESTION 1 / 21</div>
+                <div class="h-1 w-full bg-gray-100 rounded-full overflow-hidden">
+                    <div id="progress-inner" class="progress-inner" style="width: 5%"></div>
+                </div>
+            </div>
+            <h2 id="question-text" class="text-lg font-bold mb-8 leading-snug text-gray-800">載入中...</h2>
+            <div id="options" class="space-y-3"></div>
+            <div id="custom-input-area" class="mt-4 hidden">
+                <textarea id="custom-text" rows="4" placeholder="在這裡分享妳/你的想法..." 
+                          class="w-full p-4 border-2 border-dashed border-gray-200 rounded-2xl text-sm focus:border-[#E58E58] outline-none resize-none bg-white"></textarea>
+                <button onclick="handleCustomSubmit()" class="w-full mt-4 py-3 bg-[#5F8575] text-white rounded-xl font-bold text-sm">確認這題</button>
+            </div>
+        </div>
+
+        <div id="share-screen" class="hidden text-center">
+            <div class="text-5xl mb-6">✉️</div>
+            <h2 class="text-xl font-bold mb-4">妳的部分已完成！</h2>
+            <p class="text-gray-500 mb-8 text-xs leading-relaxed">我已經把妳的想法打包封印在網址裡了。<br>請複製連結傳給男友，當他寫完，<br>你們就能解鎖彼此的默契報告囉！</p>
+            <button onclick="copyLink()" class="w-full py-4 btn-primary rounded-2xl font-bold shadow-lg">複製連結傳給他</button>
+            <input id="share-url-hidden" type="text" class="absolute -top-full left-0 opacity-0">
+        </div>
+
+        <div id="result-screen" class="hidden">
+            <div id="capture-area" class="bg-white p-6 rounded-3xl">
+                <div class="text-center mb-6">
+                    <h2 class="text-xl font-bold text-gray-800 italic">Our Sweet Home Manifesto</h2>
+                    <p class="text-[9px] text-[#5F8575] uppercase tracking-widest mt-1">CreatedAt: 2026 / Danshui New Home</p>
+                </div>
+                <div id="result-list" class="space-y-4 max-h-[50vh] overflow-y-auto pr-1 custom-scrollbar"></div>
+            </div>
+            <div class="mt-8 space-y-3">
+                <button onclick="downloadImage()" class="w-full py-4 bg-[#5F8575] text-white rounded-2xl font-bold shadow-md flex items-center justify-center transition-transform active:scale-95">
+                    📸 儲存結果圖
+                </button>
+                <button onclick="location.href=window.location.origin + window.location.pathname" class="w-full py-2 text-[9px] text-gray-300 underline uppercase tracking-widest">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "房租、水電雜費等開銷，我們怎麼分擔？", options: ["50/50 平分", "按薪資比例", "一人房租一人雜費", "先存入公積金支付"], type: "choice" },
+            { q: "關於共同基金（公積金），妳/你的想法是？", options: ["支持！每月固定存入", "不用設帳戶，先付再請款", "月底一次結算", "不想分太細，隨性就好"], type: "choice" },
+            { q: "在「省電」與「生活品質」間的平衡點？", options: ["省電至上！隨手關燈", "舒適至上！冷氣開整晚", "折衷派：人在才開", "完全沒意見"], type: "choice" },
+            { q: "購買日用品時的消費傾向？", options: ["價格/CP值導向", "品質/品牌導向", "環保/友善導向", "看心情，沒固定標準"], type: "choice" },
+            { q: "關於「外食」與「下廚」的開銷分配？", type: "input", placeholder: "例如：下廚用共同基金，外食則各付各的..." },
+            { q: "家事大點名！妳/你最不排斥哪幾項？", type: "input", placeholder: "列出妳願意做的：如洗碗、倒垃圾、洗廁所..." },
+            { q: "對於「雜物亂丟」的容忍度是？", options: ["絕對不行，每天收", "可以放2-3天", "不影響走路都能忍", "我是亂丟的那個人"], type: "choice" },
+            { q: "洗完澡後，對於「浴室地板」的共識？", options: ["一定要擦乾/刮乾", "清理毛髮即可", "隨便它", "希望有乾濕分離"], type: "choice" },
+            { q: "水槽裡的髒碗盤可以留多久？", options: ["吃完馬上洗", "睡前洗完", "隔天早上再說", "積滿一桶再洗"], type: "choice" },
+            { q: "關於洗衣服的「細節」習慣？", type: "input", placeholder: "例如：襪子分開洗、不能用烘衣機..." },
+            { q: "作息不一致時，希望對方怎麼配合？", type: "input", placeholder: "例如：晚睡者不准開大燈..." },
+            { q: "當我做什麼時，代表我需要「Me Time」？", type: "input", placeholder: "例如：戴上耳機、進房關門..." },
+            { q: "我們是否需要保留「各自社交」的時間？", options: ["強烈需要，每週至少一晚", "不需規定，想做什麼都一起", "隨興就好", "希望活動都能帶著對方"], type: "choice" },
+            { q: "若雙方都在家工作（WFH），位置如何分配？", type: "input", placeholder: "例如：一人客廳一人房間..." },
+            { q: "朋友想來家裡玩，需要提前多久告知？", options: ["至少一天前", "一小時前", "隨時歡迎", "儘量不要帶人回來"], type: "choice" },
+            { q: "關於「朋友留宿」的頻率與規定？", type: "input", placeholder: "例如：僅限同性、每月限兩次..." },
+            { q: "家長或親戚要來訪，妳的底線與期望是？", type: "input", placeholder: "例如：不能給鑰匙、不用全程陪同..." },
+            { q: "吵架時的「和解協議」？", type: "input", placeholder: "例如：不能摔門、兩小時內要對話..." },
+            { q: "關於「同居後的儀式感」，妳最看重？", options: ["固定約會日", "出門睡前親親抱抱", "每天一起吃飯聊天", "簡單平淡就好"], type: "choice" },
+            { q: "（成熟題）若真的不適合，退場機制是？", type: "input", placeholder: "例如：押金平分、家具歸誰、搬家期限..." },
+            { q: "最後，想對即將同居的我們說一句話？", type: "input", placeholder: "寫下妳的期待或情話..." }
+        ];
+
+        let partnerAnswers = null;
+        let myAnswers = [];
+        let currentQ = 0;
+
+        window.onload = () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const data = urlParams.get('ans');
+            const msgEl = document.getElementById('welcome-msg');
+            
+            if (data) {
+                // 男友點開連結時看到的文字
+                try {
+                    partnerAnswers = JSON.parse(decodeURIComponent(escape(window.atob(data))));
+                    msgEl.innerHTML = `
+                        <p>嘿，我們要一起在淡水展開新生活了。🏠</p>
+                        <p>我已經完成這份小問卷囉！這不是考試，也沒有標準答案，而是一場關於「我們」的對話。</p>
+                        <p>期待你也可以分享心裡的真實想法。等你也完成後，我們就能一起看看彼此的步調對齊得如何❤️</p>
+                    `;
+                    document.getElementById('photo-area').classList.add('hidden'); // 讓對方直接看文案
+                } catch(e) {
+                    msgEl.innerText = "讀取資料時出錯，請確認連結是否完整。";
+                }
+            } else {
+                // 妳自己打開時看到的文字
+                msgEl.innerHTML = `
+                    <p>嘿，我們要一起在淡水展開新生活了。為了讓未來的每一天都像淡水的夕陽一樣暖心，而不是像冬雨那樣冷冰冰，我準備了這份小問卷。</p>
+                    <p>這不是考試，也沒有標準答案。這是一場關於「我們」的對話，讓我們在正式一起生活前，溫柔地對齊彼此的步調❤️</p>
+                    <p>除了選擇題，期待你也可以分享更多心裡的真實想法。完成後截圖或儲存，作為我們未來討論的備忘錄。</p>
+                `;
+            }
+        };
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQ];
+            const progress = ((currentQ + 1) / questions.length) * 100;
+            document.getElementById('progress-text').innerText = `QUESTION ${currentQ + 1} / ${questions.length}`;
+            document.getElementById('progress-inner').style.width = `${progress}%`;
+            document.getElementById('question-text').innerText = q.q;
+            
+            const optionsDiv = document.getElementById('options');
+            const inputArea = document.getElementById('custom-input-area');
+            optionsDiv.innerHTML = '';
+            
+            if (q.type === 'choice') {
+                inputArea.classList.add('hidden');
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full text-left p-4 rounded-xl btn-option text-sm";
+                    btn.innerText = opt;
+                    btn.onclick = () => saveAnswer(opt);
+                    optionsDiv.appendChild(btn);
+                });
+            } else {
+                inputArea.classList.remove('hidden');
+                document.getElementById('custom-text').value = '';
+                document.getElementById('custom-text').placeholder = q.placeholder;
+            }
+        }
+
+        function handleCustomSubmit() {
+            const val = document.getElementById('custom-text').value.trim();
+            if (!val) return alert("請分享一些想法喔～");
+            saveAnswer(val);
+        }
+
+        function saveAnswer(answer) {
+            myAnswers.push(answer);
+            if (currentQ < questions.length - 1) {
+                currentQ++;
+                showQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            if (partnerAnswers) {
+                showResult();
+            } else {
+                const ansString = window.btoa(unescape(encodeURIComponent(JSON.stringify(myAnswers))));
+                const shareUrl = window.location.origin + window.location.pathname + '?ans=' + ansString;
+                document.getElementById('share-url-hidden').value = shareUrl;
+                document.getElementById('share-screen').classList.remove('hidden');
+            }
+        }
+
+        function showResult() {
+            document.getElementById('result-screen').classList.remove('hidden');
+            const resultList = document.getElementById('result-list');
+            resultList.innerHTML = '';
+            const len = Math.min(questions.length, partnerAnswers.length, myAnswers.length);
+            for(let i=0; i<len; i++) {
+                const isMatch = myAnswers[i] === partnerAnswers[i];
+                const item = document.createElement('div');
+                item.className = `p-4 rounded-[1.5rem] mb-3 border ${isMatch ? 'border-green-100 bg-green-50/50' : 'border-orange-100 bg-orange-50/50'}`;
+                item.innerHTML = `
+                    <p class="font-bold text-[10px] mb-2 text-gray-700 leading-tight">${i+1}. ${questions[i].q}</p>
+                    <div class="grid grid-cols-2 gap-2 text-[9px]">
+                        <div class="bg-white/80 p-2 rounded-xl border border-gray-50">👧：${myAnswers[i]}</div>
+                        <div class="bg-white/80 p-2 rounded-xl border border-gray-50">👦：${partnerAnswers[i]}</div>
+                    </div>
+                `;
+                resultList.appendChild(item);
+            }
+        }
+
+        function downloadImage() {
+            const area = document.getElementById('capture-area');
+            html2canvas(area, { backgroundColor: "#FFFFFF", scale: 2 }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `Our_Home_Manifesto.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+
+        function copyLink() {
+            const copyText = document.getElementById("share-url-hidden");
+            copyText.select();
+            document.execCommand("copy");
+            alert("連結已複製！快傳給男友吧～ 🏃‍♂️💨");
+        }
+    </script>
+</body>
+</html>
